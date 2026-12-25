@@ -88,6 +88,7 @@ footer{padding:36px 0 50px;text-align:center;color:var(--mute);font-size:15px}.s
 <div id="bar"><p id="where" aria-live="polite"></p><i></i></div>
 
 <section class="step" data-t="About you"><h2 tabindex="-1">About you</h2><p class="sub">Let’s start with the basics.</p>
+  <div class="yuni" id="era" hidden style="margin-bottom:24px"><img data-y="HI" alt="" width="369" height="460" style="width:96px"><p id="eraT"></p></div>
   <div class="f"><label for="name">Full name</label><input type="text" id="name" autocomplete="name" maxlength="80"></div>
   <div class="f"><label for="nick">Your Yuni name</label><input type="text" id="nick" maxlength="20" placeholder="Nickname"><small id="nickP">Your full name and Yuni name go on your passport.</small></div>
   <fieldset class="f"><legend>Age</legend><div class="ch" id="age"></div></fieldset>
@@ -193,8 +194,11 @@ $("who").onchange=()=>{ok($("who"));$("momF").hidden=false;$("momF").querySelect
 $("how").onchange=()=>ok($("how"));$("joy").onchange=()=>ok($("joy"));
 $("nick").oninput=()=>$("nickP").textContent=v("nick")?`Hi, Yuni ${v("nick")}!`:"Your full name and Yuni name go on your passport.";
 
+/* coming from The New Era: bring the details over, and skip the Yuni-Fund they were already asked about */
+let FROM=null;try{FROM=JSON.parse(sessionStorage.getItem("yuni-from-era"))}catch(e){}
+if(FROM){["name","nick","email","mobile","ig"].forEach(k=>$(k).value=String(FROM[k]||"").slice(0,$(k).maxLength));$("nick").oninput();$("era").hidden=false;$("eraT").textContent=`Hi again, Yuni ${v("nick")}! I brought your details from The New Era. Just answer the rest, and your passport is on its way.`}
 /* steps */
-const steps=()=>[...document.querySelectorAll(".step")].filter(s=>s.id!=="fundS"||(S.fund&&!minor()));
+const steps=()=>[...document.querySelectorAll(".step")].filter(s=>s.id!=="fundS"||(S.fund&&!minor()&&!FROM));
 function where(){const L=steps();document.querySelectorAll(".step").forEach(s=>s.hidden=s!==L[at]);$("where").textContent=`Step ${at+1} of ${L.length}: ${L[at].dataset.t}`;$("bar").style.setProperty("--p",(at+1)/L.length*100+"%");
  const end=at===L.length-1,n=$("next");n.innerHTML=end?"<b>Let Me In!</b><span>I wanna be an Official Yuni!</span>":"Next";$("back").textContent=at?"Back":"Back to the start"}
 function go(n){at=n;$("fail").hidden=true;where();scrollTo(0,0);steps()[at].querySelector("h2").focus({preventScroll:true})}
@@ -281,6 +285,7 @@ $("form").onsubmit=async e=>{e.preventDefault();if(busy)return;$("fail").hidden=
  try{let r;if(PREVIEW){await new Promise(x=>setTimeout(x,400));r={ok:true}}else r=await(await fetch(WEB_APP_LINK,{method:"POST",body:JSON.stringify(d)})).json();
   if(!r.ok)throw Object.assign(new Error(r.error),{known:true});
   passport(mine={name:d.name,nick:d.nick,g:d.gift,since:today()})
+  try{sessionStorage.removeItem("yuni-from-era")}catch(e){}
  }catch(x){$("fail").textContent=x.known?x.message:"Your registration wasn’t sent. Check your internet, then press the button again."+(d.gift?" Don’t send another donation.":"");$("fail").hidden=false}
  busy=false;$("next").disabled=false;if(!$("form").hidden)where()};
 
