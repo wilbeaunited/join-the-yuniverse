@@ -245,9 +245,9 @@ function passport(p){document.body.classList.remove("start");const okd=!!p.no,Z=
  $("pS").innerHTML=off?`<span style="--sc:${rev?"#a01325":"#5f5a6b"};--t:-5deg">${Z[2]}</span>`:okd?'<span style="--sc:#c2187f;--t:-6deg">Official Yuni 🌈</span><span style="--sc:#3b1a86;--t:4deg">Approved by<br>the Yuni-Core 🦄</span>':'<span style="--sc:#8a6a00;--t:-4deg">For Approval</span>';
  $("pZ").textContent=("P<YUNI<"+p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"<").toUpperCase()+"<"+(p.no||"").replace(/\D/g,"")).padEnd(60,"<");
  $("jour").hidden=!okd||rev;$("keep").hidden=!okd||left;$("jour").classList.toggle("off",left);document.querySelector(".jf").textContent=left&&Z[3]||"Where will Yuni take you next?";$("more").hidden=!okd||off;$("again").hidden=!(PREVIEW&&!okd);
- if(okd){const L=[{name:"Joined the family",date:p.since}].concat(p.stamps||[]);
+ if(okd){const L=[{name:"Joined the family",date:p.since,note:p.joined}].concat(p.stamps||[]);
   $("jn").textContent=`Yuni ${p.nick}, ${L.length} stamp${L.length>1?"s":""}${left?"":" so far"}`;
-  $("jg").replaceChildren(...L.map((s,i)=>{const t=s.kind||"family",key=ART[s.name]&&t==="fund"?s.name:t==="fund"?"Raindrop":t,c=s.name==="Yuni Legend"&&t==="fund"?["#8a5a00","#fff3c9"]:KC[t]||KC.event,d=document.createElement("div");d.style=`--k:${c[0]};--sb:${c[1]};--t:${[-3,3,2,-3][i%4]}deg;--r:${t==="event"?"30px":"16px"}`;d.innerHTML=`<svg viewBox="22 22 106 84" aria-hidden="true">${ART[key]}</svg>`;d.append(el("b",s.name),el("span",s.date),el("em",WHY[t==="fund"&&WHY[s.name]?s.name:key]));return d}));
+  $("jg").replaceChildren(...L.map((s,i)=>{const t=s.kind||"family",key=ART[s.name]&&t==="fund"?s.name:t==="fund"?"Raindrop":t,c=s.name==="Yuni Legend"&&t==="fund"?["#8a5a00","#fff3c9"]:KC[t]||KC.event,d=document.createElement("div");d.style=`--k:${c[0]};--sb:${c[1]};--t:${[-3,3,2,-3][i%4]}deg;--r:${t==="event"?"30px":"16px"}`;d.innerHTML=`<svg viewBox="22 22 106 84" aria-hidden="true">${ART[key]}</svg>`;d.append(el("b",s.name),el("span",s.date),el("em",(s.note||WHY[t==="fund"&&WHY[s.name]?s.name:key]).replace(/Yuni-(?=\w)/g,"Yuni-\u2060")));return d}));
   for(let i=left?0:L.length%2?1:2;i;i--)$("jg").append(el("div",i===1?"Your next stamp goes here":"",'e'));
   if(!off)galaxy(p)}
  scrollTo(0,0);$("done").focus({preventScroll:true})}
